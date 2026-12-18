@@ -1,10 +1,17 @@
-/* =========================
-   NEXUS — DESIGN SYSTEM
-========================= */
+
+/* ==================================================
+   NEXUS.
+   Connected by design.
+   Quiet Luxury Design System
+================================================== */
 
 #root {
   min-height: 100vh;
 }
+
+/* =========================
+   BRAND
+========================= */
 
 .brand {
   display: flex;
@@ -72,7 +79,7 @@
 .welcome-layout {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
   gap: 80px;
   padding: 60px 0;
@@ -100,11 +107,13 @@
   color: var(--muted);
 }
 
-/* Decorative network illustration */
+/* =========================
+   NETWORK ILLUSTRATION
+========================= */
 
 .network-art {
   width: 240px;
-  height: 200px;
+  height: 220px;
   position: relative;
   margin-top: 30px;
 }
@@ -156,12 +165,12 @@
 }
 
 .dot-one {
-  top: 20px;
+  top: 25px;
   left: 115px;
 }
 
 .dot-two {
-  top: 95px;
+  top: 105px;
   right: 5px;
   background: var(--forest);
 }
@@ -171,7 +180,9 @@
   left: 72px;
 }
 
-/* Welcome card */
+/* =========================
+   WELCOME CARD
+========================= */
 
 .welcome-card {
   background: var(--white);
@@ -250,6 +261,10 @@
   transform: translateY(-2px);
 }
 
+.primary-button:active {
+  transform: translateY(0);
+}
+
 .welcome-note {
   display: flex;
   justify-content: center;
@@ -297,6 +312,10 @@
   gap: 15px;
 }
 
+/* =========================
+   NETWORK STATUS
+========================= */
+
 .network-status {
   display: flex;
   align-items: center;
@@ -306,11 +325,13 @@
   border-radius: 30px;
   font-size: 11px;
   color: var(--forest);
+  white-space: nowrap;
 }
 
 .status-dot {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #92968c;
 }
@@ -335,6 +356,10 @@
   background: var(--sage);
 }
 
+/* =========================
+   WORKSPACE INTRODUCTION
+========================= */
+
 .workspace-intro {
   display: flex;
   justify-content: space-between;
@@ -349,6 +374,7 @@
   font-weight: 500;
   color: var(--forest);
   margin: 12px 0 5px;
+  overflow-wrap: anywhere;
 }
 
 .workspace-intro p {
@@ -363,9 +389,12 @@
   gap: 9px;
   font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
 }
 
-/* Dashboard panels */
+/* =========================
+   DASHBOARD LAYOUT
+========================= */
 
 .dashboard {
   display: grid;
@@ -389,6 +418,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding-bottom: 20px;
 }
 
@@ -399,7 +429,7 @@
 }
 
 /* =========================
-   PROFILE & PEERS
+   USER PROFILE
 ========================= */
 
 .user-profile h2,
@@ -438,6 +468,7 @@
   color: var(--muted);
   overflow-wrap: anywhere;
   margin-bottom: 12px;
+  line-height: 1.7;
 }
 
 .online {
@@ -449,6 +480,10 @@
   color: var(--muted);
   font-size: 11px;
 }
+
+/* =========================
+   SECONDARY BUTTONS
+========================= */
 
 .secondary-button {
   display: flex;
@@ -469,6 +504,10 @@
   background: var(--sage);
 }
 
+/* =========================
+   CONNECTED PEER LIST
+========================= */
+
 .peer-item {
   width: 100%;
   display: flex;
@@ -480,6 +519,7 @@
   padding: 12px 8px;
   text-align: left;
   color: var(--charcoal);
+  margin-bottom: 5px;
 }
 
 .peer-item:hover,
@@ -520,6 +560,60 @@
   color: var(--muted);
   font-size: 10px;
   margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* =========================
+   CONNECT TO PEER FORM
+========================= */
+
+.connect-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.connect-form label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.connect-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--charcoal);
+  transition: border-color 0.2s ease;
+}
+
+.connect-form input::placeholder {
+  color: var(--muted);
+}
+
+.connect-form input:focus {
+  border-color: #8d9c85;
+}
+
+.connect-form .connect-button {
+  margin-top: 0;
+  background: var(--forest);
+  border-color: var(--forest);
+  color: white;
+  padding: 12px;
+}
+
+.connect-form .connect-button:not(:disabled):hover {
+  background: var(--forest-hover);
+  transform: translateY(-1px);
+}
+
+.connect-form .connect-button:not(:disabled):active {
+  transform: translateY(0);
 }
 
 /* =========================
@@ -548,6 +642,7 @@
   font-size: 30px;
   font-weight: 600;
   color: var(--forest);
+  overflow-wrap: anywhere;
 }
 
 .messages {
@@ -558,6 +653,7 @@
   padding: 24px 0;
   max-height: 430px;
   overflow-y: auto;
+  scroll-behavior: smooth;
 }
 
 .empty-state {
@@ -572,13 +668,19 @@
   max-width: 220px;
 }
 
+/* =========================
+   MESSAGE BUBBLES
+========================= */
+
 .message {
+  flex-shrink: 0;
   max-width: 82%;
   padding: 14px 18px;
   border-radius: 16px;
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
   animation: message-in 0.25s ease;
 }
 
@@ -599,11 +701,14 @@
 .message-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  font-size: 9px;
+  font-size: 10px;
   margin-top: 8px;
   opacity: 0.9;
 }
+
+/* DIRECT MESSAGE ROUTE */
 
 .route-label.direct {
   color: #54714b;
@@ -613,12 +718,19 @@
   color: #d1e2c8;
 }
 
+/* RELAY MESSAGE ROUTE */
+
 .route-label.relay {
   color: #8a693d;
 }
 
 .message.sent .route-label.relay {
   color: #e9d5af;
+}
+
+.route-label.unknown {
+  color: inherit;
+  opacity: 0.8;
 }
 
 @keyframes message-in {
@@ -633,7 +745,9 @@
   }
 }
 
-/* Message composer */
+/* =========================
+   PREMIUM MESSAGE COMPOSER
+========================= */
 
 .message-form {
   border-top: 1px solid var(--border);
@@ -648,6 +762,11 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--ivory);
+  transition: border-color 0.2s ease;
+}
+
+.message-input-container:focus-within {
+  border-color: #8d9c85;
 }
 
 .message-input-container input {
@@ -660,6 +779,10 @@
   font-size: 13px;
 }
 
+.message-input-container input::placeholder {
+  color: var(--muted);
+}
+
 .message-input-container button {
   border: none;
   border-radius: 8px;
@@ -667,11 +790,36 @@
   background: var(--forest);
   color: white;
   font-size: 12px;
+  flex-shrink: 0;
 }
 
-.message-input-container button:hover {
+.message-input-container button:not(:disabled):hover {
   background: var(--forest-hover);
 }
+
+/* PREMIUM SEND BUTTON */
+
+.message-input-container .send-button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--forest);
+  border-radius: 9px;
+  color: white;
+}
+
+.send-button:not(:disabled):hover {
+  background: var(--forest-hover);
+  transform: translateY(-1px);
+}
+
+.send-button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* CHARACTER COUNTER */
 
 .character-count {
   display: block;
@@ -680,6 +828,35 @@
   color: var(--muted);
   font-size: 10px;
 }
+
+.character-count.limit-warning {
+  color: #98774a;
+}
+
+.character-count.limit-exceeded {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* SENDING ANIMATION */
+
+.loading-spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   ERROR HANDLING
+========================= */
 
 .error-message {
   font-size: 12px;
@@ -690,6 +867,36 @@
   padding: 12px;
   line-height: 1.6;
   margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.workspace-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 0;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  animation: message-in 0.25s ease;
+}
+
+.dismiss-error {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.dismiss-error:hover {
+  background: #eed8d2;
 }
 
 /* =========================
@@ -721,6 +928,10 @@
   font-size: 11px;
 }
 
+/* =========================
+   MESSAGE ROUTES
+========================= */
+
 .route-legend h3 {
   font-size: 12px;
   font-weight: 600;
@@ -739,6 +950,7 @@
 .legend-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
 }
 
@@ -750,9 +962,14 @@
   background: var(--champagne);
 }
 
+/* =========================
+   NETWORK ACTIVITY
+========================= */
+
 .activity-list {
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
 .activity-item {
@@ -761,6 +978,11 @@
   gap: 5px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
+  animation: message-in 0.25s ease;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
 }
 
 .activity-time {
@@ -774,9 +996,29 @@
   overflow-wrap: anywhere;
 }
 
+.activity-item.connection .activity-text {
+  color: #52664b;
+}
+
+.activity-item.received .activity-text {
+  color: #52664b;
+}
+
+.activity-item.sent .activity-text {
+  color: var(--forest);
+}
+
+.activity-item.disconnect .activity-text {
+  color: #98774a;
+}
+
 .activity-item.error .activity-text {
   color: var(--danger);
 }
+
+/* =========================
+   WORKSPACE FOOTER
+========================= */
 
 .workspace-footer {
   display: flex;
@@ -789,10 +1031,11 @@
 }
 
 /* =========================
-   RESPONSIVE DESIGN
+   RESPONSIVE — TABLET
 ========================= */
 
 @media (max-width: 1100px) {
+
   .dashboard {
     grid-template-columns: 210px minmax(0, 1fr);
   }
@@ -804,9 +1047,19 @@
   .welcome-layout {
     gap: 40px;
   }
+
+  .welcome-hero h1 {
+    font-size: clamp(52px, 7vw, 90px);
+  }
+
 }
 
+/* =========================
+   RESPONSIVE — MOBILE
+========================= */
+
 @media (max-width: 760px) {
+
   .welcome-page {
     padding: 25px 6%;
   }
@@ -818,7 +1071,7 @@
   }
 
   .welcome-hero h1 {
-    font-size: 65px;
+    font-size: clamp(46px, 10vw, 65px);
     letter-spacing: -2px;
   }
 
@@ -836,6 +1089,10 @@
     grid-column: auto;
   }
 
+  .workspace {
+    padding: 24px 4%;
+  }
+
   .workspace-intro {
     align-items: start;
   }
@@ -849,6 +1106,7 @@
 
   .workspace-header .brand span {
     font-size: 27px;
+    letter-spacing: 3px;
   }
 
   .network-status {
@@ -863,13 +1121,64 @@
   .welcome-card h2 {
     font-size: 36px;
   }
+
+  .sidebar,
+  .conversation-panel,
+  .network-panel {
+    padding: 18px;
+  }
+
+  .message {
+    max-width: 90%;
+  }
+
 }
 
+/* =========================
+   SMALL MOBILE SCREENS
+========================= */
+
+@media (max-width: 400px) {
+
+  .workspace-header {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .workspace-intro h1 {
+    font-size: 34px;
+  }
+
+  .welcome-card {
+    padding: 24px;
+  }
+
+  .message-input-container button {
+    padding: 12px;
+  }
+
+  .message-input-container .send-button {
+    padding: 0;
+  }
+
+}
+
+/* =========================
+   ACCESSIBILITY
+========================= */
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
+
 }
