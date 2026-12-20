@@ -18,12 +18,7 @@ import ChatWindow from "./components/ChatWindow";
 import MessageInput from "./components/MessageInput";
 import NetworkActivity from "./components/NetworkActivity";
 
-import { createPeerManager } from "./network/peerManager.js";
-
-import {
-  sendDirectMessage,
-  receiveChatMessage,
-} from "./messaging/directMessaging.js";
+import { createRoutedPeerManager } from "./routing/routedPeerManager.js";
 
 import "./App.css";
 
@@ -42,7 +37,7 @@ function App() {
   const [peers, setPeers] = useState([]);
   const [messages, setMessages] = useState([]);
   const [activities, setActivities] = useState([]);
-  const [selectedPeerId, setSelectedPeerId] = useState(null);
+  const [selectedPeerId, setSelectedPeerId] = useState();
   const [isConnected, setIsConnected] = useState(false);
   const [targetPeerId, setTargetPeerId] = useState("");
 
@@ -51,6 +46,7 @@ function App() {
 
   const selectedPeer =
     peers.find((peer) => peer.id === selectedPeerId) || null;
+  const directCount = peers.filter((peer) => peer.route === "direct").length;
 
   useEffect(() => {
     return () => {
@@ -97,11 +93,9 @@ function App() {
     setUsername(name);
     setError("");
 
-    const receivedIds = new Set();
-
     try {
 
-      networkRef.current = createPeerManager({
+      networkRef.current = createRoutedPeerManager({
 
         username: name,
 
@@ -116,51 +110,18 @@ function App() {
 
           setPeers(updatedPeers);
 
-          setSelectedPeerId((currentId) =>
-            updatedPeers.some(
-              (peer) => peer.id === currentId
-            )
+          setSelectedPeerId((currentId) => {
+            if (currentId === undefined) return updatedPeers[0]?.id;
+            return updatedPeers.some((peer) => peer.id === currentId)
               ? currentId
-              : updatedPeers[0]?.id || null
-          );
+              : null;
+          });
         },
 
-        onPacket: (packet, fromPeerId, localPeerId) => {
-
-          try {
-
-            const message = receiveChatMessage(
-              packet,
-              localPeerId,
-              fromPeerId
-            );
-
-            if (receivedIds.has(message.id)) {
-              return;
-            }
-
-            receivedIds.add(message.id);
-
-            setMessages((previous) => [
-              ...previous,
-              message,
-            ]);
-
-            addActivity(
-              `${
-                message.route === "direct"
-                  ? "Direct"
-                  : "Relay"
-              } message received.`,
-              "received"
-            );
-
-          } catch (error) {
-
-            setError(error.message);
-            addActivity(error.message, "error");
-
-          }
+        onMessage: (message) => {
+          setMessages((previous) => [...previous, message]);
+          const route = message.route === "direct" ? "Direct" : "Relay";
+          addActivity(`${route} message received.`, "received");
         },
 
         onActivity: addActivity,
@@ -234,7 +195,7 @@ function App() {
   }
 
   // =========================
-  // DIRECT MESSAGING
+  // DIRECT AND RELAY MESSAGING
   // =========================
 
   async function handleSend(text) {
@@ -247,12 +208,7 @@ function App() {
         throw new Error("Please select a connected peer.");
       }
 
-      const message = await sendDirectMessage(
-        peerId,
-        selectedPeer.id,
-        text,
-        network.sendToPeer
-      );
+      const message = await network.sendMessage(selectedPeer.id, text);
 
       if (networkRef.current !== network) return;
 
@@ -261,8 +217,9 @@ function App() {
         message,
       ]);
 
+      const route = message.route === "direct" ? "Direct" : "Relay";
       addActivity(
-        `Direct message sent to ${selectedPeer.username}.`,
+        `${route} message delivered to ${selectedPeer.username}.`,
         "sent"
       );
 
@@ -294,7 +251,7 @@ function App() {
     setPeers([]);
     setMessages([]);
     setActivities([]);
-    setSelectedPeerId(null);
+    setSelectedPeerId(undefined);
     setTargetPeerId("");
     setCopied(false);
     setError("");
@@ -656,7 +613,7 @@ function App() {
 
           <div className="section-divider" />
 
-          {/* CONNECTED PEERS */}
+          {/* REACHABLE PEERS */}
 
           <PeerList
             peers={peers}
@@ -765,11 +722,11 @@ function App() {
 
             <strong>
 
-              {String(peers.length).padStart(2, "0")}
+              {String(directCount).padStart(2, "0")}
 
             </strong>
 
-            <p>Connected peers</p>
+            <p>Direct peers</p>
 
           </div>
 

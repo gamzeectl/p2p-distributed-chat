@@ -1,0 +1,12 @@
+{
+  "name": "nexus-routing-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node routing.mjs"
+  },
+  "devDependencies": {
+    "peer": "1.0.2",
+    "playwright-core": "1.66.1"
+  }
+}
