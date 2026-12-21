@@ -1,4 +1,5 @@
-import { Peer } from "peerjs";
+import * as peerjs from "peerjs";
+const Peer = peerjs.Peer ?? peerjs.default.Peer;
 import { isValidPeerId } from "../utils/validation.js";
 
 export function createPeerManager({
@@ -9,14 +10,17 @@ export function createPeerManager({
   onPacket,
   onActivity,
   onError,
-}) {
-  const peer = new Peer();
+}, peer = new Peer()) {
 
+  const inbound = new WeakSet();
   const connections = new Set();
   const opened = new Set();
   const usernames = new Map();
   const timers = new Map();
 
+  let localId;
+  let retryTimer;
+  let attempts = 0;
   let disposed = false;
 
   function publishPeers() {
@@ -75,20 +79,36 @@ export function createPeerManager({
     publishPeers();
   }
 
-  function registerConnection(connection) {
-    if (disposed) {
+  function drop(connection) {
+    if (!connections.has(connection)) return;
+    removeConnection(connection);
+    connection.close();
+  }
+
+  function registerConnection(connection, incoming = false) {
+    if (!connection) throw new Error("Could not start connection.");
+    if (disposed || !isValidPeerId(connection.peer) || connection.peer === localId) {
       connection.close();
       return;
     }
 
+    // In a simultaneous dial, both sides keep the smaller ID's outgoing link.
+    const existing = [...connections].find(item => item.peer === connection.peer);
+    if (existing) {
+      if (!incoming || existing.open || localId < connection.peer || inbound.has(existing)) {
+        connection.close();
+        return;
+      }
+      drop(existing);
+    }
+    if (incoming) inbound.add(connection);
     connections.add(connection);
 
     const timer = setTimeout(() => {
       if (!connection.open && connections.has(connection)) {
-        removeConnection(connection);
-        connection.close();
+        drop(connection);
 
-        reportError(new Error("Connection timed out."));
+        reportError(new Error("Connection timed out: " + connection.peer + "."));
       }
     }, 15000);
 
@@ -118,7 +138,7 @@ export function createPeerManager({
     });
 
     connection.on("data", (packet) => {
-      if (disposed || !connections.has(connection)) return;
+      if (disposed || !opened.has(connection) || !connection.open) return;
 
       if (packet?.type === "hello") {
         if (typeof packet.username === "string") {
@@ -133,7 +153,11 @@ export function createPeerManager({
         return;
       }
 
-      onPacket(packet, connection.peer, peer.id);
+      Promise.resolve().then(() => {
+        if (!disposed && opened.has(connection)) {
+          return onPacket(packet, connection.peer, localId);
+        }
+      }).catch(reportError);
     });
 
     connection.on("close", () => {
@@ -141,8 +165,8 @@ export function createPeerManager({
     });
 
     connection.on("error", (error) => {
-      removeConnection(connection);
-      connection.close();
+      if (!connections.has(connection)) return;
+      drop(connection);
       reportError(error);
     });
   }
@@ -150,6 +174,10 @@ export function createPeerManager({
   peer.on("open", (id) => {
     if (disposed) return;
 
+    clearTimeout(retryTimer);
+    retryTimer = undefined;
+    attempts = 0;
+    localId = id;
     onReady(id);
     onStatus(true);
 
@@ -159,12 +187,32 @@ export function createPeerManager({
     );
   });
 
-  peer.on("connection", registerConnection);
+  peer.on("connection", connection => registerConnection(connection, true));
+
+  // Existing WebRTC channels can survive a signaling outage.
+  function scheduleReconnect() {
+    if (disposed || peer.destroyed || !localId || retryTimer || !peer.disconnected) return;
+    if (attempts >= 4) {
+      reportError(new Error("Signaling unavailable. Leave and rejoin the workspace."));
+      return;
+    }
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined;
+      if (disposed || peer.destroyed || !peer.disconnected) return;
+      try {
+        peer.reconnect();
+      } catch (error) {
+        reportError(error);
+        scheduleReconnect();
+      }
+    }, 1000 * 2 ** attempts++);
+  }
 
   peer.on("disconnected", () => {
     if (disposed) return;
 
     onStatus(false);
+    scheduleReconnect();
 
     onActivity(
       "Disconnected from the signaling server.",
@@ -176,10 +224,22 @@ export function createPeerManager({
     if (disposed) return;
 
     onStatus(false);
+    destroy();
     onPeersChanged([]);
   });
 
-  peer.on("error", reportError);
+  peer.on("error", error => {
+    // PeerJS 1.5 reports the unavailable ID in the message only.
+    if (error.type === "peer-unavailable") {
+      for (const link of connections) {
+        if (!link.open && !inbound.has(link) &&
+            error.message === `Could not connect to peer ${link.peer}`) {
+          drop(link);
+        }
+      }
+    }
+    reportError(error);
+  });
 
   function connect(targetId) {
     if (!isValidPeerId(targetId)) {
@@ -190,7 +250,7 @@ export function createPeerManager({
       throw new Error("You cannot connect to yourself.");
     }
 
-    if (!peer.open || peer.destroyed || peer.disconnected) {
+    if (disposed || !peer.open || peer.destroyed || peer.disconnected) {
       throw new Error("Network is not ready.");
     }
 
@@ -230,7 +290,10 @@ export function createPeerManager({
   }
 
   function destroy() {
+    if (disposed) return;
     disposed = true;
+    clearTimeout(retryTimer);
+    for (const link of [...connections]) drop(link);
 
     for (const timer of timers.values()) {
       clearTimeout(timer);
@@ -241,7 +304,7 @@ export function createPeerManager({
     opened.clear();
     usernames.clear();
 
-    peer.destroy();
+    if (!peer.destroyed) peer.destroy();
   }
 
   return {
